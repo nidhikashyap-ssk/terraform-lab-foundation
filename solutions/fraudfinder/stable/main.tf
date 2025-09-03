@@ -247,11 +247,17 @@ variable "cloud_build_service_account_project_iam_list" {
   ]
 }
 
+resource "google_service_account" "cloud_build_service_account" {
+  account_id   = "cloudbuild"
+  display_name = "Cloud Build Service Account"
+  project      = var.gcp_project_id
+}
+
 resource "google_project_iam_member" "servacct-cloud-build-add-permissions" {
   for_each = toset(var.cloud_build_service_account_project_iam_list)
   project  = var.gcp_project_id
   role     = each.key
-  member   = "serviceAccount:${local.cloud_build_service_account_email}"
-  ## depends_on = [google_notebooks_instance.ff_notebook]
+  member   = "serviceAccount:${google_service_account.cloud_build_service_account.email}"
+
   depends_on = [module.la_vai_workbench]
 }
